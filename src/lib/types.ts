@@ -38,3 +38,14 @@ export interface ToastState {
   message: string;
   type: 'success' | 'error';
 }
+
+export interface Exercise {
+  id: string;
+  name: string;
+  youtubeUrl: string;
+  sets: number;
+  reps: string;
+  restSeconds: number;
+  notes: string;
+  supersetGroup?: string; // ej: "5" o "A"
+}
