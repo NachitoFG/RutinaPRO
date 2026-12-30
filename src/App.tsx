@@ -1223,7 +1223,7 @@ export default function App() {
                       </div>
 
                       <div className="flex flex-wrap gap-2">
-                        {(activeStudent.days || []).map((day) => {
+                        {(activeStudent.days || []).map((day, dIdx) => {
                           const isSelected = day.id === selectedDayId;
                           const isEditingThis = editingDayId === day.id;
                           return (
@@ -1269,6 +1269,30 @@ export default function App() {
                                   >
                                     {day.name} ({(day.exercises || []).length})
                                   </button>
+                                  <button
+  type="button"
+  disabled={dIdx === 0}
+  onClick={(e) => {
+    e.stopPropagation();
+    handleMoveDay(day.id, 'up');
+  }}
+  title="Subir día"
+  className="p-0.5 text-zinc-400 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed"
+>
+  <ChevronUp className="w-3.5 h-3.5" />
+</button>
+<button
+  type="button"
+  disabled={dIdx === activeStudent.days.length - 1}
+  onClick={(e) => {
+    e.stopPropagation();
+    handleMoveDay(day.id, 'down');
+  }}
+  title="Bajar día"
+  className="p-0.5 text-zinc-400 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed"
+>
+  <ChevronDown className="w-3.5 h-3.5" />
+</button>
                                   <button
                                     type="button"
                                     onClick={() => {
