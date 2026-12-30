@@ -65,6 +65,24 @@ const EMPTY_EXERCISE_FORM: ExerciseFormState = {
   supersetGroup: ''
 };
 
+function getExerciseLabel(exercises: Exercise[], index: number): string {
+  const current = exercises[index];
+  if (!current.supersetGroup?.trim()) {
+    return String(index + 1);
+  }
+
+  const group = current.supersetGroup.trim().toUpperCase();
+  const sameGroup = exercises.filter(
+    (ex) => ex.supersetGroup?.trim().toUpperCase() === group
+  );
+
+  if (sameGroup.length === 1) return group;
+
+  const posInGroup = sameGroup.findIndex((ex) => ex.id === current.id);
+  const letter = String.fromCharCode(65 + posInGroup); // 0 -> A, 1 -> B, 2 -> C...
+  return `${group}${letter}`;
+}
+
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('ok');
@@ -869,7 +887,7 @@ export default function App() {
                                 : 'bg-zinc-800 text-zinc-300'
                             }`}
                           >
-                            {isAllDone ? <Check className="w-4 h-4" /> : idx + 1}
+                            {isAllDone ? <Check className="w-4 h-4" /> : getExerciseLabel(activeDay.exercises, idx)}
                           </div>
                           <div>
                             <h3 className="text-lg font-bold text-white leading-snug">
@@ -1296,7 +1314,7 @@ export default function App() {
                                 >
                                   <div className="flex items-start gap-3">
                                     <span className="w-6 h-6 rounded-md bg-zinc-800 text-zinc-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                                      {idx + 1}
+                                      {getExerciseLabel(activeDay.exercises, idx)}
                                     </span>
                                     <div>
                                       <div className="font-semibold text-sm text-white flex items-center gap-2 flex-wrap">
