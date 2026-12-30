@@ -52,6 +52,7 @@ interface ExerciseFormState {
   reps: string;
   restSeconds: string;
   notes: string;
+  supersetGroup: string;
 }
 
 const EMPTY_EXERCISE_FORM: ExerciseFormState = {
@@ -60,7 +61,8 @@ const EMPTY_EXERCISE_FORM: ExerciseFormState = {
   sets: '3',
   reps: '10-12',
   restSeconds: '90',
-  notes: ''
+  notes: '',
+  supersetGroup: ''
 };
 
 export default function App() {
@@ -447,31 +449,33 @@ export default function App() {
   };
 
   const openEditExerciseForm = (exercise: Exercise) => {
-    setEditingExerciseId(exercise.id);
-    setExForm({
-      name: exercise.name || '',
-      youtubeUrl: exercise.youtubeUrl || '',
-      sets: String(exercise.sets || 3),
-      reps: exercise.reps || '10-12',
-      restSeconds: String(exercise.restSeconds ?? 90),
-      notes: exercise.notes || ''
-    });
-    setExerciseFormOpen(true);
-  };
+  setEditingExerciseId(exercise.id);
+  setExForm({
+    name: exercise.name || '',
+    youtubeUrl: exercise.youtubeUrl || '',
+    sets: String(exercise.sets || 3),
+    reps: exercise.reps || '10-12',
+    restSeconds: String(exercise.restSeconds ?? 90),
+    notes: exercise.notes || '',
+    supersetGroup: exercise.supersetGroup || ''
+  });
+  setExerciseFormOpen(true);
+};
 
   const handleSaveExercise = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeStudent || !activeDay || !exForm.name.trim()) return;
 
     const cleanExercise: Exercise = {
-      id: editingExerciseId || `ej-${uid()}`,
-      name: exForm.name.trim(),
-      youtubeUrl: exForm.youtubeUrl.trim(),
-      sets: Math.max(1, Number(exForm.sets) || 1),
-      reps: exForm.reps.trim() || '10',
-      restSeconds: Math.max(0, Number(exForm.restSeconds) || 0),
-      notes: exForm.notes.trim()
-    };
+  id: editingExerciseId || `ej-${uid()}`,
+  name: exForm.name.trim(),
+  youtubeUrl: exForm.youtubeUrl.trim(),
+  sets: Math.max(1, Number(exForm.sets) || 1),
+  reps: exForm.reps.trim() || '10',
+  restSeconds: Math.max(0, Number(exForm.restSeconds) || 0),
+  notes: exForm.notes.trim(),
+  supersetGroup: exForm.supersetGroup.trim() || undefined
+};
 
     const updatedDays = (activeStudent.days || []).map((d) => {
       if (d.id !== activeDay.id) return d;
@@ -1482,10 +1486,24 @@ export default function App() {
                   />
                 </div>
               </div>
-
+              <div>
+                <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+                  Superserie (opcional — ej: 5 para 5A / 5B)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Dejá vacío si es ejercicio normal"
+                  value={exForm.supersetGroup}
+                  onChange={(e) =>
+                    setExForm({ ...exForm, supersetGroup: e.target.value })
+                  }
+                  className="w-full rounded-xl bg-zinc-950 border border-zinc-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
                   Aclaración o comentario del entrenador
+              
                 </label>
                 <textarea
                   rows={3}
