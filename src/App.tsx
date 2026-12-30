@@ -460,6 +460,24 @@ export default function App() {
     });
   };
 
+  const handleMoveDay = async (dayId: string, direction: 'up' | 'down') => {
+  if (!activeStudent) return;
+  const days = [...activeStudent.days];
+  const index = days.findIndex((d) => d.id === dayId);
+  if (index === -1) return;
+
+  const targetIndex = direction === 'up' ? index - 1 : index + 1;
+  if (targetIndex < 0 || targetIndex >= days.length) return;
+
+  // Intercambiar posiciones
+  const temp = days[index];
+  days[index] = days[targetIndex];
+  days[targetIndex] = temp;
+
+  const updatedStudent = { ...activeStudent, days };
+  await saveStudentDoc(updatedStudent);
+};
+
   const openNewExerciseForm = () => {
     setEditingExerciseId(null);
     setExForm(EMPTY_EXERCISE_FORM);
