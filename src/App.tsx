@@ -8,9 +8,6 @@ import {
   Edit3,
   ChevronUp,
   ChevronDown,
-  Play,
-  Pause,
-  RotateCcw,
   Check,
   CheckCircle2,
   Clock,
@@ -117,9 +114,10 @@ export default function App() {
     setSelectedDayId(null);
     setMode('student');
     setLoading(true);
+    setLoadError(null);
   };
 
- // --- SESIÓN Y PERFIL ---
+  // --- SESIÓN Y PERFIL ---
   useEffect(() => {
     let cancelled = false;
 
@@ -141,7 +139,6 @@ export default function App() {
         }
 
         if (!data) {
-          // Si el usuario se registró pero no existe fila en profiles, lo creamos o avisamos
           console.warn('No se encontró fila en profiles para:', userId);
           setLoadError('Tu cuenta se creó, pero no se encontró tu perfil en la base de datos.');
           setAuthReady(true);
@@ -194,6 +191,8 @@ export default function App() {
       sub.subscription.unsubscribe();
     };
   }, []);
+
+  const isAdmin = profile?.role === 'admin';
 
   // --- CARGA DE RUTINAS DESDE SUPABASE ---
   useEffect(() => {
@@ -601,33 +600,6 @@ export default function App() {
     showToast('Progreso del día reiniciado');
   };
 
-  // --- PANTALLA DE INICIO DE SESIÓN ---
-  if (!profile) {
-    if (authReady) return <AuthScreen />;
-    return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center p-6">
-        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 mb-4">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-        </div>
-        <h2 className="text-lg font-semibold">Iniciando...</h2>
-        <p className="text-sm text-zinc-500 mt-1">Verificando tu sesión</p>
-      </div>
-    );
-  }
-
-  // --- PANTALLA DE CARGA ---
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center p-6">
-        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 mb-4">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-        </div>
-        <h2 className="text-lg font-semibold">Cargando rutinas...</h2>
-        <p className="text-sm text-zinc-500 mt-1">Sincronizando datos</p>
-      </div>
-    );
-  }
-
   // --- PANTALLA DE ERROR DE CONEXIÓN ---
   if (loadError) {
     return (
@@ -673,6 +645,101 @@ export default function App() {
       </div>
     );
   }
+
+  // --- PANTALLA DE CARGA ---
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center p-6">
+        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 mb-4">
+          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+        </div>
+        <h2 className="text-lg font-semibold">Cargando rutinas...</h2>
+        <p className="text-sm text-zinc-500 mt-1">Sincronizando datos</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans pb-16 selection:bg-emerald-500/30 selection:text-emerald-200">
+      {/* ENCABEZADO */}
+      <header className="sticky top-0 z-40 bg-zinc-950/85 backdrop-blur-xl border-b border-zinc-800/80">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                <Dumbbell className="w-5 h-5 text-zinc-950" />
+              </div>
+              <div>
+                <h1 className="text-base font-bold tracking-tight text-white leading-tight">
+                  Rutina<span className="text-emerald-400">Pro</span>
+                </h1>
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      syncStatus === 'ok'
+                        ? 'bg-emerald-400'
+                        : syncStatus === 'guardando'
+                        ? 'bg-sky-400 animate-pulse'
+                        : 'bg-rose-400'
+                    }`}
+                  />
+                  {syncStatus === 'ok'
+                    ? 'Sincronizado'
+                    : syncStatus === 'guardando'
+                    ? 'Guardando...'
+                    : 'Sin conexión'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {isAdmin && (
+              <div className="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => setMode('student')}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    mode === 'student'
+                      ? 'bg-emerald-500 text-zinc-950 shadow-sm'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <User className="w-4 h-4" />
+                  Vista Alumno
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode('coach')}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    mode === 'coach'
+                      ? 'bg-sky-500 text-zinc-950 shadow-sm'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <Edit3 className="w-4 h-4" />
+                  Modo Entrenador
+                </button>
+              </div>
+            )}
+            <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5">
+              <span className="hidden sm:inline text-xs text-zinc-400 max-w-[140px] truncate">
+                {profile?.email}
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                title="Cerrar sesión"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 pt-6 space-y-6">
         {/* ==================== VISTA ALUMNO ==================== */}
         {mode === 'student' && (
           <div className="space-y-6">
